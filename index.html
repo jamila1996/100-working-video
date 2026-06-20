@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 AI Video Studio - Image to Video with Audio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 AI Video Studio Pro</h1>
+            <p>Image to Video with Audio — 100% FREE!</p>
+            <div class="badge">🎵 Audio Included</div>
+        </header>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="video">🎬 Video</button>
+            <button class="tab-btn" data-tab="image">🖼️ Image</button>
+        </div>
+
+        <!-- ============ TAB 1: VIDEO GENERATOR ============ -->
+        <div id="videoTab" class="tab-content active">
+            <div class="generator-box">
+                
+                <!-- Image Upload Section -->
+                <div class="form-group upload-zone">
+                    <label>🖼️ Upload Start Image</label>
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📤</div>
+                        <p>Drag & drop an image here or click to browse</p>
+                        <p class="hint">Supports: JPG, PNG, WebP</p>
+                        <input type="file" id="imageUpload" accept="image/*" hidden>
+                    </div>
+                    <div id="imagePreview" style="display:none;">
+                        <img id="previewImage" src="" alt="Preview">
+                        <button id="removeImageBtn" class="btn-remove">✕ Remove</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="videoPrompt">📝 Describe the motion</label>
+                    <textarea id="videoPrompt" rows="3" placeholder="Example: The person walks forward and looks around">The character begins walking forward through the scene</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="videoModel">🤖 Model</label>
+                        <select id="videoModel">
+                            <option value="veo">Veo 3.1 (Best Quality + Audio)</option>
+                            <option value="wan">Wan 2.2 (Good Quality + Audio)</option>
+                            <option value="seedance">Seedance (Fast)</option>
+                            <option value="wan-fast">Wan Fast (Quick)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="videoDuration">⏱️ Duration</label>
+                        <select id="videoDuration">
+                            <option value="4">4 seconds</option>
+                            <option value="8" selected>8 seconds</option>
+                            <option value="12">12 seconds</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="videoAspect">📐 Aspect Ratio</label>
+                        <select id="videoAspect">
+                            <option value="16:9">16:9 (Landscape)</option>
+                            <option value="9:16">9:16 (Portrait)</option>
+                            <option value="1:1">1:1 (Square)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="videoResolution">📺 Resolution</label>
+                        <select id="videoResolution">
+                            <option value="720p">720p</option>
+                            <option value="1080p" selected>1080p</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group audio-toggle">
+                    <label>
+                        <input type="checkbox" id="videoAudio" checked> 🎵 Generate Audio (Veo/Wan only)
+                    </label>
+                    <span class="hint">Veo and Wan models automatically sync sound with video</span>
+                </div>
+
+                <button id="generateVideoBtn" class="btn-primary">🎬 Generate Video with Audio</button>
+            </div>
+        </div>
+
+        <!-- ============ TAB 2: IMAGE GENERATOR ============ -->
+        <div id="imageTab" class="tab-content">
+            <div class="generator-box">
+                <div class="form-group">
+                    <label for="imagePrompt">🎨 Describe your image</label>
+                    <textarea id="imagePrompt" rows="3" placeholder="Example: A beautiful sunset over a calm ocean">A beautiful sunset over a calm ocean with vibrant colors</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="imageStyle">🎨 Style</label>
+                        <select id="imageStyle">
+                            <option value="realistic">Realistic</option>
+                            <option value="anime">Anime</option>
+                            <option value="cartoon">Cartoon</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="cinematic">Cinematic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imageSize">📐 Size</label>
+                        <select id="imageSize">
+                            <option value="1024">1024x1024 (Square)</option>
+                            <option value="1792x1024">1792x1024 (16:9)</option>
+                            <option value="1024x1792">1024x1792 (9:16)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="generateImageBtn" class="btn-primary">🎨 Generate Image</button>
+            </div>
+        </div>
+
+        <!-- ============ LOADING ============ -->
+        <div id="loadingIndicator" class="loading" style="display:none;">
+            <div class="spinner"></div>
+            <p id="loadingText">🎥 Generating your video with audio... This takes 1-2 minutes</p>
+            <p class="hint">🎵 Audio is being synchronized with the video</p>
+        </div>
+
+        <div id="statusMessage" class="status"></div>
+
+        <!-- Video Results -->
+        <div id="videoResults" class="results-container" style="display:none;">
+            <video id="videoPlayer" controls></video>
+            <div class="result-info">
+                <span class="audio-badge">🔊 Audio Included</span>
+            </div>
+            <div class="result-actions">
+                <button id="downloadVideoBtn" class="btn-secondary">⬇️ Download Video (with Audio)</button>
+                <button id="resetVideoBtn" class="btn-secondary">🔄 Generate Another</button>
+            </div>
+        </div>
+
+        <!-- Image Results -->
+        <div id="imageResults" class="results-container" style="display:none;">
+            <img id="imageDisplay" src="" alt="Generated Image">
+            <div class="result-actions">
+                <button id="downloadImageBtn" class="btn-secondary">⬇️ Download Image</button>
+                <button id="resetImageBtn" class="btn-secondary">🔄 Generate Another</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>💡 Powered by <strong>Pollinations AI</strong> & <strong>Veo</strong> — 100% FREE</p>
+            <p>🎵 Videos include synchronized audio! No payment needed!</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
